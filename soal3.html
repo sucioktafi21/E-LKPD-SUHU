@@ -16,9 +16,12 @@
     <button type="button" onclick="insertSymbol(' (s) ')" style="padding: 4px 8px; border: 1px solid #ccc; background: #ffffff; border-radius: 6px; cursor: pointer; font-size: 12px; color: #333;">(s)</button>
     <button type="button" onclick="insertSymbol(' (g) ')" style="padding: 4px 8px; border: 1px solid #ccc; background: #ffffff; border-radius: 6px; cursor: pointer; font-size: 12px; color: #333;">(g)</button>
     <button type="button" onclick="insertSymbol(' (l) ')" style="padding: 4px 8px; border: 1px solid #ccc; background: #ffffff; border-radius: 6px; cursor: pointer; font-size: 12px; color: #333;">(l)</button>
+    <!-- Tombol Pangkat Atas & Bawah -->
+    <button type="button" onclick="ubahPangkat('sup')" title="Blok angka/tanda lalu klik untuk pangkat atas" style="padding: 4px 10px; border: 1.5px solid #1769c2; background: #eef6ff; color: #1769c2; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">x² </button>
+    <button type="button" onclick="ubahPangkat('sub')" title="Blok angka lalu klik untuk pangkat bawah" style="padding: 4px 10px; border: 1.5px solid #1769c2; background: #eef6ff; color: #1769c2; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">x₂ </button>
   </div>
 
-  <textarea id="soal3" placeholder="Tuliskan persamaan reaksi kesetimbangan di sini... (Klik tombol ⇌ di atas untuk memasukkan panah)" style="
+  <textarea id="soal3" placeholder="Tuliskan jawabanmu di sini... " style="
     width: 100%; height: 110px; padding: 10px; border: 1.5px solid #bfd8f6; border-radius: 10px;
     background: #ffffff; color: #19365b; font-family: inherit; font-size: 13px; line-height: 1.5;
     box-sizing: border-box; resize: vertical; outline-color: #1769c2; box-shadow: 0 3px 8px rgba(0,0,0,0.04);
@@ -52,6 +55,45 @@ function insertSymbol(symbol) {
   localStorage.setItem("elkpd_suhu_soal3", input.value.trim());
   st.textContent = "💾 Jawaban Soal 3 tersimpan di perangkat";
 }
+  // Fungsi mengubah teks yang diblok menjadi pangkat atas/bawah
+  window.ubahPangkat = function(tipe) {
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const text = input.value;
+    const selectedText = text.substring(start, end);
+
+    if (!selectedText) {
+      alert("Blok dulu angka atau tanda (contoh: + atau 3) di kotak jawaban sebelum klik tombol pangkat!");
+      input.focus();
+      return;
+    }
+
+    const petaSup = {
+      '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+      '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+      '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', 'n': 'ⁿ'
+    };
+
+    const petaSub = {
+      '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
+      '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+      '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎'
+    };
+
+    const kamus = tipe === 'sup' ? petaSup : petaSub;
+    let hasil = '';
+
+    for (let char of selectedText) {
+      hasil += kamus[char] || char;
+    }
+
+    input.value = text.substring(0, start) + hasil + text.substring(end);
+    input.focus();
+    input.setSelectionRange(start, start + hasil.length);
+
+    // Otomatis simpan perubahan ke localStorage
+    input.dispatchEvent(new Event('input'));
+  };
 </script>
 
 </body>
