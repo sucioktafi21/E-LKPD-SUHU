@@ -8,6 +8,10 @@
 <body style="margin: 0; padding: 0; background: transparent; font-family: 'Segoe UI', Arial, sans-serif;">
 
 <div style="width: 100%; box-sizing: border-box; padding: 4px;">
+  <div style="margin-bottom: 6px; display: flex; gap: 6px; flex-wrap: wrap;">
+    <button type="button" onclick="ubahPangkat('sup')" title="Blok angka/tanda lalu klik untuk pangkat atas" style="padding: 4px 10px; border: 1.5px solid #1769c2; background: #eef6ff; color: #1769c2; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">x² </button>
+    <button type="button" onclick="ubahPangkat('sub')" title="Blok angka lalu klik untuk pangkat bawah" style="padding: 4px 10px; border: 1.5px solid #1769c2; background: #eef6ff; color: #1769c2; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">x₂ </button>
+  </div>
   <textarea id="soal5" placeholder="Tuliskan jawabanmu di sini..." style="
     width: 100%; height: 120px; padding: 10px; border: 1.5px solid #bfd8f6; border-radius: 10px;
     background: #ffffff; color: #19365b; font-family: inherit; font-size: 13px; line-height: 1.5;
@@ -27,6 +31,46 @@
     localStorage.setItem("elkpd_suhu_soal5", input.value.trim());
     st.textContent = "💾 Jawaban Soal 5 tersimpan di perangkat";
   });
+  // Fungsi mengubah teks yang diblok menjadi pangkat atas/bawah
+  window.ubahPangkat = function(tipe) {
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const text = input.value;
+    const selectedText = text.substring(start, end);
+
+    if (!selectedText) {
+      alert("Blok dulu angka atau tanda (contoh: 2+ atau 4) di kotak jawaban sebelum klik tombol pangkat!");
+      input.focus();
+      return;
+    }
+
+    const petaSup = {
+      '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+      '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+      '+': '⁺', '-': '⁻', '–': '⁻', '—': '⁻', '−': '⁻',
+      '=': '⁼', '(': '⁽', ')': '⁾', 'n': 'ⁿ'
+    };
+
+    const petaSub = {
+      '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
+      '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+      '+': '₊', '-': '₋', '–': '₋', '—': '₋', '−': '₋',
+      '=': '₌', '(': '₍', ')': '₎'
+    };
+
+    const kamus = tipe === 'sup' ? petaSup : petaSub;
+    let hasil = '';
+
+    for (let char of selectedText) {
+      hasil += kamus[char] || char;
+    }
+
+    input.value = text.substring(0, start) + hasil + text.substring(end);
+    input.focus();
+    input.setSelectionRange(start, start + hasil.length);
+
+    input.dispatchEvent(new Event('input'));
+  };
 })();
 </script>
 
