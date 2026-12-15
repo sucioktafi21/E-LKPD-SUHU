@@ -17,6 +17,9 @@
     <button type="button" onclick="insertSymbol(' (s) ')" style="padding: 4px 8px; border: 1px solid #ccc; background: #ffffff; border-radius: 6px; cursor: pointer; font-size: 12px; color: #333;">(s)</button>
     <button type="button" onclick="insertSymbol(' (g) ')" style="padding: 4px 8px; border: 1px solid #ccc; background: #ffffff; border-radius: 6px; cursor: pointer; font-size: 12px; color: #333;">(g)</button>
     <button type="button" onclick="insertSymbol(' (l) ')" style="padding: 4px 8px; border: 1px solid #ccc; background: #ffffff; border-radius: 6px; cursor: pointer; font-size: 12px; color: #333;">(l)</button>
+    <!-- Tombol Pangkat Atas & Bawah -->
+    <button type="button" onclick="ubahPangkat('sup')" title="Blok angka/tanda lalu klik untuk pangkat atas" style="padding: 4px 10px; border: 1.5px solid #1769c2; background: #eef6ff; color: #1769c2; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">x² </button>
+    <button type="button" onclick="ubahPangkat('sub')" title="Blok angka lalu klik untuk pangkat bawah" style="padding: 4px 10px; border: 1.5px solid #1769c2; background: #eef6ff; color: #1769c2; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">x₂ </button>
   </div>
 
   <textarea id="kesimpulan" placeholder="Tuliskan kesimpulan di sini..." style="
@@ -53,6 +56,45 @@
     
     localStorage.setItem("elkpd_suhu_kesimpulan", input.value.trim());
     st.textContent = "💾 Kesimpulan tersimpan di perangkat";
+  };
+  // Fungsi mengubah teks yang diblok menjadi pangkat atas/bawah
+  window.ubahPangkat = function(tipe) {
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const text = input.value;
+    const selectedText = text.substring(start, end);
+
+    if (!selectedText) {
+      alert("Blok dulu angka atau tanda (contoh: + atau 3) di kotak jawaban sebelum klik tombol pangkat!");
+      input.focus();
+      return;
+    }
+
+    const petaSup = {
+      '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+      '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+      '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', 'n': 'ⁿ'
+    };
+
+    const petaSub = {
+      '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
+      '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+      '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎'
+    };
+
+    const kamus = tipe === 'sup' ? petaSup : petaSub;
+    let hasil = '';
+
+    for (let char of selectedText) {
+      hasil += kamus[char] || char;
+    }
+
+    input.value = text.substring(0, start) + hasil + text.substring(end);
+    input.focus();
+    input.setSelectionRange(start, start + hasil.length);
+
+    // Otomatis simpan perubahan ke localStorage
+    input.dispatchEvent(new Event('input'));
   };
 })();
 </script>
